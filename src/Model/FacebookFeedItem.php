@@ -155,12 +155,12 @@ class FacebookFeedItem extends DataObject
     /**
      * @return string
      */
-    public function i18n_plural_name()
+    public function plural_name()
     {
         return 'Facebook Items';
     }
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
         $this->DescriptionWithShortLink = $this->Description;
@@ -226,10 +226,7 @@ class FacebookFeedItem extends DataObject
     public function IsLinkBackToSite()
     {
         $currentURL = Director::absoluteBaseURL();
-        if (strpos($this->Link, $currentURL) === false) {
-            return false;
-        }
-        return true;
+        return str_contains($this->Link, $currentURL);
     }
 
     /**
@@ -274,7 +271,7 @@ class FacebookFeedItem extends DataObject
      */
     public function canRemove()
     {
-        return Permission::check('CMS_ACCESS_CMSMain') ? true : false;
+        return (bool) Permission::check('CMS_ACCESS_CMSMain');
     }
 
     /**
@@ -325,7 +322,7 @@ class FacebookFeedItem extends DataObject
 
         $position = 0;
         while (preg_match("{\\b${rexProtocol}${rexDomain}${rexPort}${rexPath}${rexQuery}${rexFragment}(?=[?.!,;:\"]?(\s|$))}", $text, $match, PREG_OFFSET_CAPTURE, $position)) {
-            list($url, $urlPosition) = $match[0];
+            [$url, $urlPosition] = $match[0];
 
             // Print the text leading up to the URL.
             $outcome .= htmlspecialchars(substr($text, $position, $urlPosition - $position));

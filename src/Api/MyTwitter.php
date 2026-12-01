@@ -2,13 +2,13 @@
 
 namespace SunnysideUp\ShareThis\Api;
 
-use SilverStripe\Control\Director;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\SS_List;
 use SilverStripe\Control\Session;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\FieldType\DBDatetime;
-use SilverStripe\View\ArrayData;
 
 /**
  * @author romain [at] sunnys side up .co.nz + nicolaas [at] sunny side up . co .nz
@@ -74,7 +74,7 @@ class MyTwitter
      *
      * @param string $username (e.g. mytwitterhandle)
      * @param int $count - number of tweets to retrieve at any one time
-     * @return \SilverStripe\ORM\SS_List | Null
+     * @return SS_List | Null
      */
     public static function last_statuses($username, $count = 1, $useHourlyCache = true)
     {
@@ -88,7 +88,7 @@ class MyTwitter
             //do nothing
         } else {
             if (empty(self::$singletons[$username])) {
-                self::$singletons[$username] = new MyTwitter($username, $count);
+                self::$singletons[$username] = MyTwitter::create($username, $count);
             }
 
             $dataObjectSet = self::$singletons[$username]->TwitterFeed($username, $count);
@@ -117,7 +117,7 @@ class MyTwitter
      *
      * @param string $username (e.g. mytwitterhandle)
      * @param int $count - number of tweets to retrieve at any one time
-     * @return \SilverStripe\ORM\SS_List | Null
+     * @return SS_List | Null
      */
     public function TwitterFeed($username, $count = 5)
     {
@@ -154,7 +154,7 @@ class MyTwitter
         $config = Config::inst()->get(MyTwitter::class, 'twitter_config');
         $config['screen_name'] = $username;
         $tweets = $connection->get('statuses/user_timeline', $config);
-        $tweetList = new ArrayList();
+        $tweetList = ArrayList::create();
 
         if (count($tweets) > 0 && ! isset($tweets->error)) {
             $i = 0;
@@ -176,7 +176,7 @@ class MyTwitter
                     break;
                 }
 
-                $date = new DBDatetime();
+                $date = DBDatetime::create();
                 $date->setValue(strtotime($tweet->created_at));
                 $text = htmlentities($tweet->text, ENT_NOQUOTES, $encoding = 'UTF-8', $doubleEncode = false);
 
@@ -189,7 +189,7 @@ class MyTwitter
                 }
 
                 $tweetList->push(
-                    new ArrayData([
+                    ArrayData::create([
                         'ID' => $tweet->id_str,
                         'Title' => $text,
                         'Date' => $date,

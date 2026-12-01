@@ -145,11 +145,9 @@ class SocialNetworkingLinksDataObject extends DataObject
     {
         $icon = $this->Icon();
         if ($icon && $icon->exists()) {
-            $html = $icon->ScaleHeight(32);
-        } else {
-            $html = DBField::create_field('HTMLText', '<img src="/' . SS_SHARETHIS_DIR . "/images/icons/{$this->Code}.png\" alt=\"{$this->Code}\"/>");
+            return $icon->ScaleHeight(32);
         }
-        return $html;
+        return DBField::create_field('HTMLText', '<img src="/' . SS_SHARETHIS_DIR . "/images/icons/{$this->Code}.png\" alt=\"{$this->Code}\"/>");
     }
 
     /**
@@ -161,7 +159,8 @@ class SocialNetworkingLinksDataObject extends DataObject
     {
         if ($this->URL) {
             return $this->URL;
-        } elseif ($this->InternalLinkID) {
+        }
+        if ($this->InternalLinkID) {
             $page = SiteTree::get()->byID($this->InternalLinkID);
             if ($page->exists()) {
                 return $page->Link();
