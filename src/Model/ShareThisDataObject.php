@@ -211,7 +211,7 @@ class ShareThisDataObject extends DataObject
     /**
      * @return ValidationResult
      */
-    public function validate()
+    public function validate(): ValidationResult
     {
         $result = parent::validate();
         $bookmarks = ShareThisOptions::get_page_specific_data('', '', '');
