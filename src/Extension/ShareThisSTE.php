@@ -98,7 +98,7 @@ class ShareThisSTE extends Extension
 
             foreach ($list as $key => $innerArray) {
                 if (! isset($innerArray['click'])) {
-                    $html .= "<span><a href=\"{$innerArray['url']}\" target=\"_blank\" style=\"whitespace: nowrap; display: inline-block;\"><img src=\"" . SS_SHARETHIS_DIR . "/images/icons/${key}.png\" alt=\"${key}\"/>{$innerArray['title']}</a></span>&nbsp;&nbsp;";
+                    $html .= "<span><a href=\"{$innerArray['url']}\" target=\"_blank\" style=\"whitespace: nowrap; display: inline-block;\"><img src=\"" . SS_SHARETHIS_DIR . "/images/icons/{$key}.png\" alt=\"{$key}\"/>{$innerArray['title']}</a></span>&nbsp;&nbsp;";
                 }
             }
 
@@ -189,7 +189,7 @@ class ShareThisSTE extends Extension
                         'Title' => Convert::raw2att($bookmark['title']),
                         'URL' => $bookmark['url'],
                         'Key' => $key,
-                        'ImageSource' => "sharethis/images/icons/${key}.png",
+                        'ImageSource' => "sharethis/images/icons/{$key}.png",
                         'FAIcon' => $bookmark['faicon'],
                         'UseStandardImage' => true,
                     ];
@@ -212,7 +212,7 @@ class ShareThisSTE extends Extension
 
                     $icons[] = ArrayData::create($icon);
                 } else {
-                    Debug::show("Title of url not defined for ${key}");
+                    Debug::show("Title of url not defined for {$key}");
                 }
             }
         }

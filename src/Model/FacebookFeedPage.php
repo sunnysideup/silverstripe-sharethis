@@ -164,7 +164,7 @@ class FacebookFeedPage extends DataObject
         $sql = "
             SELECT \"FacebookFeedPage_Pages\".\"FacebookFeedPageID\"
             FROM \"FacebookFeedPage_Pages\"
-            WHERE \"FacebookFeedPage_Pages\".\"SiteTreeID\" = ${pageID}";
+            WHERE \"FacebookFeedPage_Pages\".\"SiteTreeID\" = {$pageID}";
 
         $rows = DB::query($sql);
 
@@ -258,7 +258,7 @@ class FacebookFeedPage extends DataObject
         }
 
         if ($count && $verbose) {
-            DB::alteration_message("Added ${count} items", 'created');
+            DB::alteration_message("Added {$count} items", 'created');
         }
     }
 

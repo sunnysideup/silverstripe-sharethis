@@ -82,7 +82,7 @@ class MyTwitter
             user_error('No username provided');
         }
 
-        $sessionName = "MyTwitterFeeds${username}" . date('Ymdh');
+        $sessionName = "MyTwitterFeeds{$username}" . date('Ymdh');
 
         if (Session::get($sessionName) && $useHourlyCache && ! Config::inst()->get(MyTwitter::class, 'debug')) {
             //do nothing
@@ -137,7 +137,7 @@ class MyTwitter
 
         foreach ($requiredSettings as $setting) {
             if (! Config::inst()->get(MyTwitter::class, $setting)) {
-                user_error(" you must set MyTwitter::${setting}", E_USER_NOTICE);
+                user_error(" you must set MyTwitter::{$setting}", E_USER_NOTICE);
                 return null;
             }
         }

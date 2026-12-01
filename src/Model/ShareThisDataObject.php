@@ -255,7 +255,7 @@ class ShareThisDataObject extends DataObject
                 }
 
                 $object->write();
-                DB::alteration_message("Added Bookmark Icon for ${key} (${style})", 'created');
+                DB::alteration_message("Added Bookmark Icon for {$key} ({$style})", 'created');
             }
         }
 
@@ -268,7 +268,7 @@ class ShareThisDataObject extends DataObject
                 $object = $object->first();
                 $object->IncludeThisIcon = true;
                 $object->write();
-                DB::alteration_message("Updated inclusion for ${key}", 'created');
+                DB::alteration_message("Updated inclusion for {$key}", 'created');
             }
         }
 
@@ -281,7 +281,7 @@ class ShareThisDataObject extends DataObject
                 $object = $object->first();
                 $object->IncludeThisIcon = false;
                 $object->write();
-                DB::alteration_message("Updated inclusion for ${key}", 'created');
+                DB::alteration_message("Updated inclusion for {$key}", 'created');
             }
         }
     }
