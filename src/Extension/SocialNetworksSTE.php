@@ -2,7 +2,7 @@
 
 namespace SunnysideUp\ShareThis\Extension;
 
-use SilverStripe\CMS\Model\SiteTreeExtension;
+use SilverStripe\Core\Extension;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
@@ -16,7 +16,7 @@ use SilverStripe\View\Requirements;
  * @author nicolaas [at] sunnysideup.co.nz
  * @todo fix populateDefaults to make sure SiteConfig table is built first
  */
-class SocialNetworksSTE extends SiteTreeExtension
+class SocialNetworksSTE extends Extension
 {
     /**
      * Use the font-awesome icon collection?
@@ -53,7 +53,7 @@ class SocialNetworksSTE extends SiteTreeExtension
     public function updateCMSFields(FieldList $fields)
     {
         if ($this->applyToOwnerClass()) {
-            $config = $this->owner->getSiteConfig();
+            $config = $this->getOwner()->getSiteConfig();
             if (! $config->AlwaysIncludeSocialNetworkingLinks) {
                 $fields->addFieldToTab('Root.SocialMedia', HeaderField::create('SocialNetworksHeader', 'Ask visitors to JOIN YOU on your social media'));
                 $fields->addFieldToTab('Root.SocialMedia', CheckboxField::create('HasSocialNetworkingLinks', 'Show Join Us on our Social Networks Links on this Page (e.g. follow us on Twitter) - make sure to specify social networking links!'));
@@ -69,11 +69,11 @@ class SocialNetworksSTE extends SiteTreeExtension
     public function ShowSocialNetworks()
     {
         if ($this->applyToOwnerClass()) {
-            $config = $this->owner->getSiteConfig();
+            $config = $this->getOwner()->getSiteConfig();
             if ($config->AlwaysIncludeSocialNetworkingLinks) {
                 return true;
             }
-            return $this->owner->HasSocialNetworkingLinks;
+            return $this->getOwner()->HasSocialNetworkingLinks;
         }
         return false;
     }
@@ -102,27 +102,22 @@ class SocialNetworksSTE extends SiteTreeExtension
             return true;
         }
         if (count($never) && count($always) === 0) {
-            if (in_array($this->owner->ClassName, $never, true)) {
-                return false;
-            }
-            return true;
+            return !in_array($this->getOwner()->ClassName, $never, true);
         }
         if (count($always) && count($never) === 0) {
-            if (in_array($this->owner->ClassName, $always, true)) {
-                return true;
-            }
-            return false;
+            return in_array($this->getOwner()->ClassName, $always, true);
         }
         if (count($never) && count($always)) {
-            if (in_array($this->owner->ClassName, $never, true)) {
+            if (in_array($this->getOwner()->ClassName, $never, true)) {
                 return false;
             }
-            if (in_array($this->owner->ClassName, $always, true)) {
+            if (in_array($this->getOwner()->ClassName, $always, true)) {
                 return true;
             }
             //exception... if dev sets both always and never
             //then the ones not set will be included by default.
             return true;
         }
+        return null;
     }
 }

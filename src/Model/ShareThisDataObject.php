@@ -2,15 +2,14 @@
 
 namespace SunnysideUp\ShareThis\Model;
 
+use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Assets\Image;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\ORM\FieldType\DBField;
-use SilverStripe\ORM\ValidationResult;
 use SilverStripe\Security\Permission;
-use SilverStripe\Security\PermissionProvider;
 use SunnysideUp\ShareThis\Data\ShareThisOptions;
 
 /**
@@ -212,7 +211,7 @@ class ShareThisDataObject extends DataObject
     /**
      * @return ValidationResult
      */
-    public function validate()
+    public function validate(): ValidationResult
     {
         $result = parent::validate();
         $bookmarks = ShareThisOptions::get_page_specific_data('', '', '');
@@ -238,14 +237,14 @@ class ShareThisDataObject extends DataObject
         $actualArray = ShareThisOptions::get_general_data();
         Config::inst()->update(ShareThisSTE::class, 'included_icons', []);
         Config::inst()->update(ShareThisSTE::class, 'excluded_icons', []);
-        ShareThisOptions::set_general_data(null);
+        ShareThisOptions::set_general_data();
         $fullArray = ShareThisOptions::get_general_data();
 
         foreach ($fullArray as $key) {
-            $object = ShareThisDataObject::get()->filter('Title', $key);
+            $object = ShareThisDataObject::get()->filter(['Title' => $key]);
 
             if (! $object->exists()) {
-                $object = new ShareThisDataObject();
+                $object = ShareThisDataObject::create();
                 $object->Title = $key;
                 $style = 'excluded';
                 $object->IncludeThisIcon = false;
@@ -256,7 +255,7 @@ class ShareThisDataObject extends DataObject
                 }
 
                 $object->write();
-                DB::alteration_message("Added Bookmark Icon for ${key} (${style})", 'created');
+                DB::alteration_message("Added Bookmark Icon for {$key} ({$style})", 'created');
             }
         }
 
@@ -269,7 +268,7 @@ class ShareThisDataObject extends DataObject
                 $object = $object->first();
                 $object->IncludeThisIcon = true;
                 $object->write();
-                DB::alteration_message("Updated inclusion for ${key}", 'created');
+                DB::alteration_message("Updated inclusion for {$key}", 'created');
             }
         }
 
@@ -282,7 +281,7 @@ class ShareThisDataObject extends DataObject
                 $object = $object->first();
                 $object->IncludeThisIcon = false;
                 $object->write();
-                DB::alteration_message("Updated inclusion for ${key}", 'created');
+                DB::alteration_message("Updated inclusion for {$key}", 'created');
             }
         }
     }

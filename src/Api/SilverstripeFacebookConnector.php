@@ -2,6 +2,9 @@
 
 namespace SunnysideUp\ShareThis\Api;
 
+use SunnysideUp\ShareThis\Api\Facebook\Exceptions\FacebookResponseException;
+use SunnysideUp\ShareThis\Api\Facebook\Exceptions\FacebookSDKException;
+use SunnysideUp\ShareThis\Api\Facebook\Facebook;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Dev\Debug;
@@ -74,11 +77,11 @@ class SilverstripeFacebookConnector
         //$helper = $fb->getPageTabHelper();
         try {
             $response = $fb->get($openGraphCommand, $accessToken);
-        } catch (Facebook\Exceptions\FacebookResponseException $e) {
+        } catch (FacebookResponseException $e) {
             // When Graph returns an error
             self::$error[] = 'Graph returned an error: ' . $e->getMessage();
             return false;
-        } catch (Facebook\Exceptions\FacebookSDKException $e) {
+        } catch (FacebookSDKException $e) {
             // When validation fails or other local issues
             self::$error[] = 'Facebook SDK returned an error: ' . $e->getMessage();
             return false;
@@ -140,7 +143,7 @@ class SilverstripeFacebookConnector
                 //'default_access_token' => '{access-token}', // optional
             ];
 
-            self::$connection = new Facebook\Facebook(self::$connection_config);
+            self::$connection = new Facebook(self::$connection_config);
         }
         return self::$connection;
     }

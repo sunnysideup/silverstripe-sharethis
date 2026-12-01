@@ -150,7 +150,7 @@ class ShareThisOptions
                 $new_array_of_icons_to_include[$value] = $value;
 
                 if (! isset($originalArray[$value])) {
-                    Debug::show("Error in ShareIcons::set_icons_to_include, ${key} does not exist in bookmark list");
+                    Debug::show("Error in ShareIcons::set_icons_to_include, {$key} does not exist in bookmark list");
                 }
             }
 
@@ -165,7 +165,7 @@ class ShareThisOptions
         if (is_array($exc) && count($exc)) {
             foreach ($exc as $key) {
                 if (! isset($originalArray[$key])) {
-                    Debug::show("Error in ShareIcons::set_icons_to_exclude, ${key} does not exist in bookmark list");
+                    Debug::show("Error in ShareIcons::set_icons_to_exclude, {$key} does not exist in bookmark list");
                 } else {
                     unset($originalArray[$key]);
                 }

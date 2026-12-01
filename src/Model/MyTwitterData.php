@@ -63,7 +63,7 @@ class MyTwitterData extends DataObject
     /**
      * @return string
      */
-    public function forTemplate()
+    public function forTemplate(): string
     {
         return $this->Title;
     }

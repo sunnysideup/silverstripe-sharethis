@@ -2,7 +2,9 @@
 
 namespace SunnysideUp\ShareThis\Extension;
 
-use SilverStripe\CMS\Model\SiteTreeExtension;
+use SilverStripe\Core\Extension;
+use SilverStripe\Model\ArrayData;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Convert;
 use SilverStripe\Dev\Debug;
@@ -10,8 +12,6 @@ use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\LiteralField;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\View\ArrayData;
 use SilverStripe\View\Requirements;
 use SunnysideUp\ShareThis\Data\ShareThisOptions;
 use SunnysideUp\ShareThis\Model\ShareThisDataObject;
@@ -22,7 +22,7 @@ use SunnysideUp\ShareThis\Model\ShareThisDataObject;
  * @inspiration: Silverstripe Original Module - full credits to them.  We made our own to improve their module
  * @todo fix populateDefaults to make sure SiteConfig table is built first
  */
-class ShareThisSTE extends SiteTreeExtension
+class ShareThisSTE extends Extension
 {
     /**
      * Use the font-awesome icon collection?
@@ -80,7 +80,7 @@ class ShareThisSTE extends SiteTreeExtension
     public function updateCMSFields(FieldList $fields)
     {
         if ($this->applyToOwnerClass()) {
-            $config = $this->owner->getSiteConfig();
+            $config = $this->getOwner()->getSiteConfig();
 
             if (! $config->AlwaysIncludeShareThisLinks) {
                 $fields->addFieldToTab('Root.SocialMedia', HeaderField::create('ShareThisHeader', 'Allow users to share this page'));
@@ -90,15 +90,15 @@ class ShareThisSTE extends SiteTreeExtension
                 $fields->addFieldToTab('Root.SocialMedia', LiteralField::create('LinkToSiteConfigSocialMedia', "<p>Note: make sure to review the social media settings in the <a href=\"{$config->CMSEditLink()}\">Site Config</a>.</p>"));
             }
 
-            $list = ShareThisOptions::get_all_options($this->owner->Title, $this->owner->Link(), $this->owner->MetaDescription);
+            $list = ShareThisOptions::get_all_options($this->getOwner()->Title, $this->getOwner()->Link(), $this->getOwner()->MetaDescription);
 
             $fields->addFieldToTab('Root.SocialMedia', HeaderField::create('ShareThisNow', 'Share this page on your favourite social media sites...'));
 
-            $html = "<div><p>Click on any of the icons below to share the '<i>{$this->owner->Title}</i>' page. Any click will open a new tab/window where you will need to enter your login details.</p>";
+            $html = "<div><p>Click on any of the icons below to share the '<i>{$this->getOwner()->Title}</i>' page. Any click will open a new tab/window where you will need to enter your login details.</p>";
 
             foreach ($list as $key => $innerArray) {
                 if (! isset($innerArray['click'])) {
-                    $html .= "<span><a href=\"{$innerArray['url']}\" target=\"_blank\" style=\"whitespace: nowrap; display: inline-block;\"><img src=\"" . SS_SHARETHIS_DIR . "/images/icons/${key}.png\" alt=\"${key}\"/>{$innerArray['title']}</a></span>&nbsp;&nbsp;";
+                    $html .= "<span><a href=\"{$innerArray['url']}\" target=\"_blank\" style=\"whitespace: nowrap; display: inline-block;\"><img src=\"" . SS_SHARETHIS_DIR . "/images/icons/{$key}.png\" alt=\"{$key}\"/>{$innerArray['title']}</a></span>&nbsp;&nbsp;";
                 }
             }
 
@@ -115,11 +115,11 @@ class ShareThisSTE extends SiteTreeExtension
     public function getShowShareIcons()
     {
         if ($this->applyToOwnerClass()) {
-            $config = $this->owner->getSiteConfig();
+            $config = $this->getOwner()->getSiteConfig();
             if ($config->AlwaysIncludeShareThisLinks) {
                 return true;
             }
-            return $this->owner->ShareIcons;
+            return $this->getOwner()->ShareIcons;
         }
     }
 
@@ -149,7 +149,7 @@ class ShareThisSTE extends SiteTreeExtension
      */
     public function IncludeShareAll()
     {
-        $config = $this->owner->getSiteConfig();
+        $config = $this->getOwner()->getSiteConfig();
         return $config->ShareThisAllInOne;
     }
 
@@ -189,7 +189,7 @@ class ShareThisSTE extends SiteTreeExtension
                         'Title' => Convert::raw2att($bookmark['title']),
                         'URL' => $bookmark['url'],
                         'Key' => $key,
-                        'ImageSource' => "sharethis/images/icons/${key}.png",
+                        'ImageSource' => "sharethis/images/icons/{$key}.png",
                         'FAIcon' => $bookmark['faicon'],
                         'UseStandardImage' => true,
                     ];
@@ -210,14 +210,14 @@ class ShareThisSTE extends SiteTreeExtension
                         $icon['FAIcon'] = null;
                     }
 
-                    $icons[] = new ArrayData($icon);
+                    $icons[] = ArrayData::create($icon);
                 } else {
-                    Debug::show("Title of url not defined for ${key}");
+                    Debug::show("Title of url not defined for {$key}");
                 }
             }
         }
 
-        return new ArrayList($icons);
+        return ArrayList::create($icons);
     }
 
     /**
@@ -227,10 +227,9 @@ class ShareThisSTE extends SiteTreeExtension
     {
         $finalBookmarks = [];
 
-        $bookmarks = ShareThisOptions::get_page_specific_data($this->owner->Title, $this->owner->Link(), $this->owner->MetaDescription);
+        $bookmarks = ShareThisOptions::get_page_specific_data($this->getOwner()->Title, $this->getOwner()->Link(), $this->getOwner()->MetaDescription);
 
-        $objects = ShareThisDataObject::get()
-            ->filter($field, 1)
+        $objects = ShareThisDataObject::get()->filter([$field => 1])
             ->sort(['Sort' => 'ASC', 'Title' => 'ASC']);
         if ($objects->count()) {
             foreach ($objects as $obj) {
@@ -258,31 +257,25 @@ class ShareThisSTE extends SiteTreeExtension
         $never = Config::inst()->get(ShareThisSTE::class, 'never_include_in');
         if (count($always) === 0 && count($never) === 0) {
             return true;
-        } elseif (count($never) && count($always) === 0) {
-            if (in_array($this->owner->ClassName, $never, true)) {
+        }
+        if (count($never) && count($always) === 0) {
+            return !in_array($this->getOwner()->ClassName, $never, true);
+        }
+        if (count($always) && count($never) === 0) {
+            return in_array($this->getOwner()->ClassName, $always, true);
+        }
+        if (count($never) && count($always)) {
+            if (in_array($this->getOwner()->ClassName, $never, true)) {
                 return false;
             }
-
-            return true;
-        } elseif (count($always) && count($never) === 0) {
-            if (in_array($this->owner->ClassName, $always, true)) {
+            if (in_array($this->getOwner()->ClassName, $always, true)) {
                 return true;
             }
-
-            return false;
-        } elseif (count($never) && count($always)) {
-            if (in_array($this->owner->ClassName, $never, true)) {
-                return false;
-            }
-
-            if (in_array($this->owner->ClassName, $always, true)) {
-                return true;
-            }
-
             //exception... if dev sets both always and never
             //then the ones not set will be included by default.
             return true;
         }
         user_error('Strange condition!', E_USER_NOTICE);
+        return null;
     }
 }

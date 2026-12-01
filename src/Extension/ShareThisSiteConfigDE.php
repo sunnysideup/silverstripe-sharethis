@@ -2,6 +2,7 @@
 
 namespace SunnysideUp\ShareThis\Extension;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\GridField\GridField;
@@ -10,7 +11,6 @@ use SilverStripe\Forms\HiddenField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Forms\TabSet;
-use SilverStripe\ORM\DataExtension;
 use SunnysideUp\ShareThis\Model\ShareThisDataObject;
 use SunnysideUp\ShareThis\Model\SocialNetworkingLinksDataObject;
 
@@ -18,7 +18,7 @@ use SunnysideUp\ShareThis\Model\SocialNetworkingLinksDataObject;
  * @todo Check that permissions on the 2 tables in the CMS are the same than before
  * @todo Fix the CanEditShareIcons section in updateCMSFields
  */
-class ShareThisSiteConfigDE extends DataExtension
+class ShareThisSiteConfigDE extends Extension
 {
     /**
      * @var array
@@ -50,13 +50,13 @@ class ShareThisSiteConfigDE extends DataExtension
 
         $socialNetworkTableField = GridField::create('JoinUs', null, SocialNetworkingLinksDataObject::get(), GridFieldConfig_RecordEditor::create());
 
-        if ($this->owner->AlwaysIncludeShareThisLinks) {
+        if ($this->getOwner()->AlwaysIncludeShareThisLinks) {
             $defaultShareThisCheckbox = HiddenField::create('IncludeByDefaultShareThisLinks', true);
         } else {
             $defaultShareThisCheckbox = CheckboxField::create('IncludeByDefaultShareThisLinks', 'Show links on every page by default ' . $individualPageNoteWith);
         }
 
-        if ($this->owner->AlwaysIncludeSocialNetworkingLinks) {
+        if ($this->getOwner()->AlwaysIncludeSocialNetworkingLinks) {
             $defaultSocialNetworkingCheckbox = HiddenField::create('IncludeByDefaultSocialNetworkingLinks', true);
         } else {
             $defaultSocialNetworkingCheckbox = CheckboxField::create('IncludeByDefaultSocialNetworkingLinks', 'Include on every page by default ' . $individualPageNoteWith);
@@ -70,7 +70,7 @@ class ShareThisSiteConfigDE extends DataExtension
                     'ShareThis',
                     CheckboxField::create('AlwaysIncludeShareThisLinks', 'Show links on every page ' . $individualPageNoteWithout),
                     $defaultShareThisCheckbox,
-                    CheckboxField::create('ShareThisAllInOne', 'Add a \'share\' all-in-one button'),
+                    CheckboxField::create('ShareThisAllInOne', "Add a 'share' all-in-one button"),
                     LiteralField::create('shareThisExtra', $shareThisExtra),
                     $shareThisTableField
                 ),
@@ -101,5 +101,6 @@ class ShareThisSiteConfigDE extends DataExtension
         } else {
             USER_ERROR('You need to install the DataObjectSorter module (see sharethis/README or sharethis/_config.php for more information)', E_USER_NOTICE);
         }
+        return null;
     }
 }

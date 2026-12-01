@@ -164,7 +164,7 @@ class FacebookFeedPage extends DataObject
         $sql = "
             SELECT \"FacebookFeedPage_Pages\".\"FacebookFeedPageID\"
             FROM \"FacebookFeedPage_Pages\"
-            WHERE \"FacebookFeedPage_Pages\".\"SiteTreeID\" = ${pageID}";
+            WHERE \"FacebookFeedPage_Pages\".\"SiteTreeID\" = {$pageID}";
 
         $rows = DB::query($sql);
 
@@ -191,7 +191,7 @@ class FacebookFeedPage extends DataObject
      */
     public function ShowableItems($limit = 10)
     {
-        return $this->getComponents('Items', 'Hide = 0', null, '', $limit);
+        return $this->getComponents('Items', 'Hide = 0');
     }
 
     /**
@@ -225,18 +225,18 @@ class FacebookFeedPage extends DataObject
                         $message = $this->stripUnsafe($message);
 
                         //Get status update time
-                        $pubDate = strtotime(isset($item['created_time']) ? $item['created_time'] : 'today');
+                        $pubDate = strtotime($item['created_time'] ?? 'today');
 
                         //Customize this to your liking
                         $convertedDate = gmdate($timeFormat = 'Y-m-d', $pubDate);
 
                         //Store values in array
                         $obj = FacebookFeedItem::create($filter);
-                        $obj->Title = (string) (isset($item['name']) ? $item['name'] : '');
+                        $obj->Title = (string) ($item['name'] ?? '');
                         $obj->Date = $convertedDate;
-                        $obj->Author = (string) (isset($item['from']['name']) ? $item['from']['name'] : '');
-                        $obj->Link = (string) (isset($item['link']) ? $item['link'] : '');
-                        $obj->PictureLink = (string) (isset($item['full_picture']) ? $item['full_picture'] : '');
+                        $obj->Author = (string) ($item['from']['name'] ?? '');
+                        $obj->Link = (string) ($item['link'] ?? '');
+                        $obj->PictureLink = (string) ($item['full_picture'] ?? '');
                         $obj->Description = $message;
                         $obj->FacebookFeedPageID = $this->ID;
                         $obj->write();
@@ -258,7 +258,7 @@ class FacebookFeedPage extends DataObject
         }
 
         if ($count && $verbose) {
-            DB::alteration_message("Added ${count} items", 'created');
+            DB::alteration_message("Added {$count} items", 'created');
         }
     }
 
